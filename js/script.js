@@ -3,13 +3,12 @@
 // 1. SELEÇÃO DOS ELEMENTOS HTML
 /////////////////////////////////////////
 
-//1.1. Dashboard
+// 1.1. Dashboard
 const saldoTotal = document.querySelector("#saldo-total");
 const totalReceitas = document.querySelector("#total-receitas");
 const totalDespesas = document.querySelector("#total-despesas");
 
-
-//1.2. Nova transação
+// 1.2. Nova transação
 const formulario = document.querySelector("#formulario-transacao");
 const descricao = document.querySelector("#descricao");
 const categoria = document.querySelector("#categoria");
@@ -19,15 +18,34 @@ const valor = document.querySelector("#valor");
 const corpoTabela = document.querySelector(".tabela tbody");
 
 
-
 /////////////////////////////////////////
 // 2. VARIÁVEIS
 /////////////////////////////////////////
 
 const transacoes = [];
 
+
 /////////////////////////////////////////
-// 3. EVENTO SUBMIT DO FORMULÁRIO
+// 3. FUNÇÕES AUXILIARES
+/////////////////////////////////////////
+
+// 3.1. Formatação de moeda
+function formatarMoeda(valor) {
+    return valor.toLocaleString("pt-BR", {
+        style: "currency",
+        currency: "BRL"
+    });
+}
+
+function formatarData (valor) {
+        const numero = valor.split("-"); //cria a constante e separa em um array
+        return numero[2] + '/' + numero[1] + '/' + numero[0];
+        
+}
+
+
+/////////////////////////////////////////
+// 4. EVENTO SUBMIT DO FORMULÁRIO
 /////////////////////////////////////////
 
 formulario.addEventListener("submit", function (event) {
@@ -37,7 +55,7 @@ formulario.addEventListener("submit", function (event) {
 
 
     /////////////////////////////////////////
-    // 3.1. CRIAÇÃO DO OBJETO TRANSAÇÃO
+    // 4.1. CRIAÇÃO DO OBJETO TRANSAÇÃO
     /////////////////////////////////////////
 
     const transacao = {
@@ -50,14 +68,14 @@ formulario.addEventListener("submit", function (event) {
 
 
     /////////////////////////////////////////
-    // 3.2. CRIAÇÃO DA LINHA DA TABELA
+    // 4.2. CRIAÇÃO DA LINHA DA TABELA
     /////////////////////////////////////////
 
     const novaLinha = document.createElement("tr");
 
 
     /////////////////////////////////////////
-    // 3.3. CRIAÇÃO DAS CÉLULAS
+    // 4.3. CRIAÇÃO DAS CÉLULAS
     /////////////////////////////////////////
 
     const celulaDescricao = document.createElement("td");
@@ -68,41 +86,37 @@ formulario.addEventListener("submit", function (event) {
 
 
     /////////////////////////////////////////
-    // 3.4. FORMATAÇÃO DO VALOR
+    // 4.4. FORMATAÇÃO DO VALOR
     /////////////////////////////////////////
 
     let valorExibido = transacao.valor;
 
     if (transacao.tipo === "receita") {
-
         celulaValor.style.color = "green";
 
     } else if (transacao.tipo === "despesa") {
-
         celulaValor.style.color = "red";
         valorExibido = -transacao.valor;
-
     }
 
-    const valorFormatado = valorExibido.toLocaleString("pt-BR", {
-        style: "currency",
-        currency: "BRL"
-    });
+    const valorFormatado = formatarMoeda(valorExibido);
+
+    const valorFormatadoData = formatarData(transacao.data);
 
 
     /////////////////////////////////////////
-    // 3.5. PREENCHIMENTO DAS CÉLULAS
+    // 4.5. PREENCHIMENTO DAS CÉLULAS
     /////////////////////////////////////////
 
     celulaDescricao.textContent = transacao.descricao;
     celulaCategoria.textContent = transacao.categoria;
     celulaTipo.textContent = transacao.tipo;
-    celulaData.textContent = transacao.data;
+    celulaData.textContent = valorFormatadoData;
     celulaValor.textContent = valorFormatado;
 
 
     /////////////////////////////////////////
-    // 3.6. ADICIONANDO CÉLULAS À LINHA
+    // 4.6. ADICIONANDO CÉLULAS À LINHA
     /////////////////////////////////////////
 
     novaLinha.appendChild(celulaDescricao);
@@ -113,73 +127,87 @@ formulario.addEventListener("submit", function (event) {
 
 
     /////////////////////////////////////////
-    // 3.7. ADICIONANDO LINHA À TABELA
+    // 4.7. ADICIONANDO LINHA À TABELA
     /////////////////////////////////////////
 
     corpoTabela.appendChild(novaLinha);
 
 
     /////////////////////////////////////////
-    // 3.8. ARMAZENAMENTO DA TRANSAÇÃO
+    // 4.8. ARMAZENAMENTO DA TRANSAÇÃO
     /////////////////////////////////////////
 
     transacoes.push(transacao);
 
 
     /////////////////////////////////////////
-    // 3.9. LIMPEZA DO FORMULÁRIO
+    // 4.9. LIMPEZA DO FORMULÁRIO
     /////////////////////////////////////////
 
     formulario.reset();
 
 
     /////////////////////////////////////////
-    // 3.10. TESTES NO CONSOLE
+    // 4.10. TESTES NO CONSOLE
     /////////////////////////////////////////
 
     console.log(transacao);
     console.log(transacoes);
     console.log(transacoes.length);
+
     atualizarDashboard();
 
 });
 
+
 /////////////////////////////////////////
-// 4. CARDS
+// 5. DASHBOARD
 /////////////////////////////////////////
 
 function atualizarDashboard() {
+
     console.log(transacoes);
-    let saldo=0;
-    let receitas=0;
-    let despesas=0;
+
+    let saldo = 0;
+    let receitas = 0;
+    let despesas = 0;
+
+
+    /////////////////////////////////////////
+    // 5.1. CÁLCULO DAS RECEITAS E DESPESAS
+    /////////////////////////////////////////
 
     transacoes.forEach((transacao) => {
-        if(transacao.tipo === "receita"){
+
+        if (transacao.tipo === "receita") {
             receitas += transacao.valor;
-        }
-        else if(transacao.tipo === "despesa"){
+
+        } else if (transacao.tipo === "despesa") {
             despesas += transacao.valor;
         }
+
     });
+
+
+    /////////////////////////////////////////
+    // 5.2. CÁLCULO DO SALDO
+    /////////////////////////////////////////
 
     saldo = receitas - despesas;
 
 
-    const saldoFinal = saldo.toLocaleString("pt-BR", {
-            style: "currency",
-            currency: "BRL"
-        });
+    /////////////////////////////////////////
+    // 5.3. FORMATAÇÃO DOS VALORES
+    /////////////////////////////////////////
 
-    const receitasFinal = receitas.toLocaleString("pt-BR", {
-            style: "currency",
-            currency: "BRL"
-        });    
+    const saldoFinal = formatarMoeda(saldo);
+    const receitasFinal = formatarMoeda(receitas);
+    const despesasFinal = formatarMoeda(despesas);
 
-    const despesasFinal = despesas.toLocaleString("pt-BR", {
-            style: "currency",
-            currency: "BRL"
-        });       
+
+    /////////////////////////////////////////
+    // 5.4. ATUALIZAÇÃO DOS CARDS
+    /////////////////////////////////////////
 
     saldoTotal.textContent = saldoFinal;
     totalReceitas.textContent = receitasFinal;
@@ -188,10 +216,5 @@ function atualizarDashboard() {
 }
 
 
-function formatarMoeda (value) {
-    return value.toLocaleString (("pt-BR", {
-        style: "currency",
-        currency: "BRL"
-    }));
 
-}
+
