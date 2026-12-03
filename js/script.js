@@ -85,15 +85,28 @@ formulario.addEventListener("submit", function (event) {
     const celulaValor = document.createElement("td");
     const celulaAcao = document.createElement("td");
 
-    //4.3.1 Criando o botão excluir
+    /////////////////////////////////////////
+    //4.4. BOTÃO EXCLUIR
+    /////////////////////////////////////////
+
+    //4.4.1 Criando o botão excluir
+
     const botao = document.createElement("button"); //Cria o botão
     botao.classList.add("botao-excluir"); //adiciona a classe ao botão
     botao.textContent = "Excluir"; //adiciona o texto ao botão excluir
     celulaAcao.appendChild(botao);
 
+    //4.4.2 Caixa de confirmação com o click
+    botao.addEventListener("click", () => {
+        const confirmacao = confirm("Deseja excluir a linha?");
+
+        if(confirmacao){
+            //Fazer a exclusão
+        }
+    });
 
     /////////////////////////////////////////
-    // 4.4. FORMATAÇÃO DO VALOR
+    // 4.5. FORMATAÇÃO DO VALOR
     /////////////////////////////////////////
 
     let valorExibido = transacao.valor;
@@ -112,7 +125,7 @@ formulario.addEventListener("submit", function (event) {
 
 
     /////////////////////////////////////////
-    // 4.5. PREENCHIMENTO DAS CÉLULAS
+    // 4.6. PREENCHIMENTO DAS CÉLULAS
     /////////////////////////////////////////
 
     celulaDescricao.textContent = transacao.descricao;
@@ -123,7 +136,7 @@ formulario.addEventListener("submit", function (event) {
 
 
     /////////////////////////////////////////
-    // 4.6. ADICIONANDO CÉLULAS À LINHA
+    // 4.7. ADICIONANDO CÉLULAS À LINHA
     /////////////////////////////////////////
 
     novaLinha.appendChild(celulaDescricao);
@@ -135,28 +148,28 @@ formulario.addEventListener("submit", function (event) {
 
 
     /////////////////////////////////////////
-    // 4.7. ADICIONANDO LINHA À TABELA
+    // 4.8. ADICIONANDO LINHA À TABELA
     /////////////////////////////////////////
 
     corpoTabela.appendChild(novaLinha);
 
 
     /////////////////////////////////////////
-    // 4.8. ARMAZENAMENTO DA TRANSAÇÃO
+    // 4.9. ARMAZENAMENTO DA TRANSAÇÃO
     /////////////////////////////////////////
 
     transacoes.push(transacao);
 
 
     /////////////////////////////////////////
-    // 4.9. LIMPEZA DO FORMULÁRIO
+    // 4.10. LIMPEZA DO FORMULÁRIO
     /////////////////////////////////////////
 
     formulario.reset();
 
 
     /////////////////////////////////////////
-    // 4.10. TESTES NO CONSOLE
+    // 4.11. TESTES NO CONSOLE
     /////////////////////////////////////////
 
     console.log(transacao);
