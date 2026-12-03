@@ -83,6 +83,13 @@ formulario.addEventListener("submit", function (event) {
     const celulaTipo = document.createElement("td");
     const celulaData = document.createElement("td");
     const celulaValor = document.createElement("td");
+    const celulaAcao = document.createElement("td");
+
+    //4.3.1 Criando o botão excluir
+    const botao = document.createElement("button"); //Cria o botão
+    botao.classList.add("botao-excluir"); //adiciona a classe ao botão
+    botao.textContent = "Excluir"; //adiciona o texto ao botão excluir
+    celulaAcao.appendChild(botao);
 
 
     /////////////////////////////////////////
@@ -124,6 +131,7 @@ formulario.addEventListener("submit", function (event) {
     novaLinha.appendChild(celulaTipo);
     novaLinha.appendChild(celulaData);
     novaLinha.appendChild(celulaValor);
+    novaLinha.appendChild(celulaAcao);
 
 
     /////////////////////////////////////////
