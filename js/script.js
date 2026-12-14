@@ -37,25 +37,140 @@ function formatarMoeda(valor) {
     });
 }
 
-function formatarData (valor) {
-        const numero = valor.split("-"); //cria a constante e separa em um array
-        return numero[2] + '/' + numero[1] + '/' + numero[0];
-        
+// 3.2. Formatação de data
+function formatarData(valor) {
+    const numero = valor.split("-");
+    return numero[2] + '/' + numero[1] + '/' + numero[0];
 }
 
 
 /////////////////////////////////////////
-// 4. EVENTO SUBMIT DO FORMULÁRIO
+// 4. ATUALIZAÇÃO DA TABELA
+/////////////////////////////////////////
+
+function atualizarTabela() {
+
+    // Limpa a tabela antes de reconstruí-la
+    corpoTabela.innerHTML = "";
+
+    // Percorre o array e captura o índice
+    transacoes.forEach((transacao, index) => {
+
+        /////////////////////////////////////////
+        // 4.1. CRIAÇÃO DA LINHA
+        /////////////////////////////////////////
+
+        const novaLinha = document.createElement("tr");
+
+
+        /////////////////////////////////////////
+        // 4.2. CRIAÇÃO DAS CÉLULAS
+        /////////////////////////////////////////
+
+        const celulaDescricao = document.createElement("td");
+        const celulaCategoria = document.createElement("td");
+        const celulaTipo = document.createElement("td");
+        const celulaData = document.createElement("td");
+        const celulaValor = document.createElement("td");
+        const celulaAcao = document.createElement("td");
+
+
+        /////////////////////////////////////////
+        // 4.3. BOTÃO EXCLUIR
+        /////////////////////////////////////////
+
+        const botao = document.createElement("button");
+
+        botao.classList.add("botao-excluir");
+        botao.textContent = "Excluir";
+
+        celulaAcao.appendChild(botao);
+
+        // Evento de clique
+        botao.addEventListener("click", () => {
+
+            const confirmacao = confirm("Deseja excluir a linha?");
+
+            if (confirmacao) {
+
+                // Remove o objeto do array
+                transacoes.splice(index, 1);
+
+                // Atualiza a tabela e o dashboard
+                atualizarTabela();
+                atualizarDashboard();
+
+            }
+
+        });
+
+
+        /////////////////////////////////////////
+        // 4.4. FORMATAÇÃO DO VALOR
+        /////////////////////////////////////////
+
+        let valorExibido = transacao.valor;
+
+        if (transacao.tipo === "receita") {
+
+            celulaValor.style.color = "green";
+
+        } else if (transacao.tipo === "despesa") {
+
+            celulaValor.style.color = "red";
+            valorExibido = -transacao.valor;
+
+        }
+
+        const valorFormatado = formatarMoeda(valorExibido);
+        const valorFormatadoData = formatarData(transacao.data);
+
+
+        /////////////////////////////////////////
+        // 4.5. PREENCHIMENTO DAS CÉLULAS
+        /////////////////////////////////////////
+
+        celulaDescricao.textContent = transacao.descricao;
+        celulaCategoria.textContent = transacao.categoria;
+        celulaTipo.textContent = transacao.tipo;
+        celulaData.textContent = valorFormatadoData;
+        celulaValor.textContent = valorFormatado;
+
+
+        /////////////////////////////////////////
+        // 4.6. ADICIONANDO CÉLULAS À LINHA
+        /////////////////////////////////////////
+
+        novaLinha.appendChild(celulaDescricao);
+        novaLinha.appendChild(celulaCategoria);
+        novaLinha.appendChild(celulaTipo);
+        novaLinha.appendChild(celulaData);
+        novaLinha.appendChild(celulaValor);
+        novaLinha.appendChild(celulaAcao);
+
+
+        /////////////////////////////////////////
+        // 4.7. ADICIONANDO LINHA À TABELA
+        /////////////////////////////////////////
+
+        corpoTabela.appendChild(novaLinha);
+
+    });
+
+}
+
+
+/////////////////////////////////////////
+// 5. EVENTO SUBMIT DO FORMULÁRIO
 /////////////////////////////////////////
 
 formulario.addEventListener("submit", function (event) {
 
-    // Impede o comportamento padrão do formulário
     event.preventDefault();
 
 
     /////////////////////////////////////////
-    // 4.1. CRIAÇÃO DO OBJETO TRANSAÇÃO
+    // 5.1. CRIAÇÃO DO OBJETO TRANSAÇÃO
     /////////////////////////////////////////
 
     const transacao = {
@@ -68,121 +183,40 @@ formulario.addEventListener("submit", function (event) {
 
 
     /////////////////////////////////////////
-    // 4.2. CRIAÇÃO DA LINHA DA TABELA
-    /////////////////////////////////////////
-
-    const novaLinha = document.createElement("tr");
-
-
-    /////////////////////////////////////////
-    // 4.3. CRIAÇÃO DAS CÉLULAS
-    /////////////////////////////////////////
-
-    const celulaDescricao = document.createElement("td");
-    const celulaCategoria = document.createElement("td");
-    const celulaTipo = document.createElement("td");
-    const celulaData = document.createElement("td");
-    const celulaValor = document.createElement("td");
-    const celulaAcao = document.createElement("td");
-
-    /////////////////////////////////////////
-    //4.4. BOTÃO EXCLUIR
-    /////////////////////////////////////////
-
-    //4.4.1 Criando o botão excluir
-
-    const botao = document.createElement("button"); //Cria o botão
-    botao.classList.add("botao-excluir"); //adiciona a classe ao botão
-    botao.textContent = "Excluir"; //adiciona o texto ao botão excluir
-    celulaAcao.appendChild(botao);
-
-    //4.4.2 Caixa de confirmação com o click
-    botao.addEventListener("click", () => {
-        const confirmacao = confirm("Deseja excluir a linha?");
-
-        if(confirmacao){
-            //Fazer a exclusão
-        }
-    });
-
-    /////////////////////////////////////////
-    // 4.5. FORMATAÇÃO DO VALOR
-    /////////////////////////////////////////
-
-    let valorExibido = transacao.valor;
-
-    if (transacao.tipo === "receita") {
-        celulaValor.style.color = "green";
-
-    } else if (transacao.tipo === "despesa") {
-        celulaValor.style.color = "red";
-        valorExibido = -transacao.valor;
-    }
-
-    const valorFormatado = formatarMoeda(valorExibido);
-
-    const valorFormatadoData = formatarData(transacao.data);
-
-
-    /////////////////////////////////////////
-    // 4.6. PREENCHIMENTO DAS CÉLULAS
-    /////////////////////////////////////////
-
-    celulaDescricao.textContent = transacao.descricao;
-    celulaCategoria.textContent = transacao.categoria;
-    celulaTipo.textContent = transacao.tipo;
-    celulaData.textContent = valorFormatadoData;
-    celulaValor.textContent = valorFormatado;
-
-
-    /////////////////////////////////////////
-    // 4.7. ADICIONANDO CÉLULAS À LINHA
-    /////////////////////////////////////////
-
-    novaLinha.appendChild(celulaDescricao);
-    novaLinha.appendChild(celulaCategoria);
-    novaLinha.appendChild(celulaTipo);
-    novaLinha.appendChild(celulaData);
-    novaLinha.appendChild(celulaValor);
-    novaLinha.appendChild(celulaAcao);
-
-
-    /////////////////////////////////////////
-    // 4.8. ADICIONANDO LINHA À TABELA
-    /////////////////////////////////////////
-
-    corpoTabela.appendChild(novaLinha);
-
-
-    /////////////////////////////////////////
-    // 4.9. ARMAZENAMENTO DA TRANSAÇÃO
+    // 5.2. ARMAZENAMENTO DA TRANSAÇÃO
     /////////////////////////////////////////
 
     transacoes.push(transacao);
 
 
     /////////////////////////////////////////
-    // 4.10. LIMPEZA DO FORMULÁRIO
+    // 5.3. ATUALIZAÇÃO DA INTERFACE
+    /////////////////////////////////////////
+
+    atualizarTabela();
+    atualizarDashboard();
+
+
+    /////////////////////////////////////////
+    // 5.4. LIMPEZA DO FORMULÁRIO
     /////////////////////////////////////////
 
     formulario.reset();
 
 
     /////////////////////////////////////////
-    // 4.11. TESTES NO CONSOLE
+    // 5.5. TESTES NO CONSOLE
     /////////////////////////////////////////
 
     console.log(transacao);
     console.log(transacoes);
     console.log(transacoes.length);
 
-    atualizarDashboard();
-
 });
 
 
 /////////////////////////////////////////
-// 5. DASHBOARD
+// 6. DASHBOARD
 /////////////////////////////////////////
 
 function atualizarDashboard() {
@@ -195,30 +229,33 @@ function atualizarDashboard() {
 
 
     /////////////////////////////////////////
-    // 5.1. CÁLCULO DAS RECEITAS E DESPESAS
+    // 6.1. CÁLCULO DAS RECEITAS E DESPESAS
     /////////////////////////////////////////
 
     transacoes.forEach((transacao) => {
 
         if (transacao.tipo === "receita") {
+
             receitas += transacao.valor;
 
         } else if (transacao.tipo === "despesa") {
+
             despesas += transacao.valor;
+
         }
 
     });
 
 
     /////////////////////////////////////////
-    // 5.2. CÁLCULO DO SALDO
+    // 6.2. CÁLCULO DO SALDO
     /////////////////////////////////////////
 
     saldo = receitas - despesas;
 
 
     /////////////////////////////////////////
-    // 5.3. FORMATAÇÃO DOS VALORES
+    // 6.3. FORMATAÇÃO DOS VALORES
     /////////////////////////////////////////
 
     const saldoFinal = formatarMoeda(saldo);
@@ -227,7 +264,7 @@ function atualizarDashboard() {
 
 
     /////////////////////////////////////////
-    // 5.4. ATUALIZAÇÃO DOS CARDS
+    // 6.4. ATUALIZAÇÃO DOS CARDS
     /////////////////////////////////////////
 
     saldoTotal.textContent = saldoFinal;
@@ -235,7 +272,3 @@ function atualizarDashboard() {
     totalDespesas.textContent = "- " + despesasFinal;
 
 }
-
-
-
-
