@@ -19,10 +19,16 @@ const corpoTabela = document.querySelector(".tabela tbody");
 
 
 /////////////////////////////////////////
-// 2. VARIÁVEIS
+// 2. VARIÁVEIS INÍCIO
 /////////////////////////////////////////
 
 const transacoes = [];
+const dadosSalvos = localStorage.getItem("transacoes");
+
+if (dadosSalvos !== null) {
+    const dadosConvertidos = JSON.parse(dadosSalvos);
+    transacoes.push(...dadosConvertidos);
+}
 
 
 /////////////////////////////////////////
@@ -43,10 +49,18 @@ function formatarData(valor) {
     return numero[2] + '/' + numero[1] + '/' + numero[0];
 }
 
+//3.3 Salvando dados
+function salvarTransacoes() {
+    localStorage.setItem("transacoes", JSON.stringify(transacoes));
+}
+
 
 /////////////////////////////////////////
 // 4. ATUALIZAÇÃO DA TABELA
 /////////////////////////////////////////
+
+atualizarTabela();
+atualizarDashboard();
 
 function atualizarTabela() {
 
@@ -101,9 +115,10 @@ function atualizarTabela() {
                 // Remove o objeto do array
                 transacoes.splice(indice, 1);
 
-                // Atualiza a tabela e o dashboard
+                // Atualiza a tabela, o dashboard e o armazenamento
                 atualizarTabela();
                 atualizarDashboard();
+                salvarTransacoes();
 
             }
 
@@ -193,6 +208,7 @@ formulario.addEventListener("submit", function (event) {
     /////////////////////////////////////////
 
     transacoes.push(transacao);
+    salvarTransacoes();
 
 
     /////////////////////////////////////////
