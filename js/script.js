@@ -53,8 +53,8 @@ function atualizarTabela() {
     // Limpa a tabela antes de reconstruí-la
     corpoTabela.innerHTML = "";
 
-    // Percorre o array e captura o índice
-    transacoes.forEach((transacao, index) => {
+    // Percorre o array transações
+    transacoes.forEach((transacao) => {
 
         /////////////////////////////////////////
         // 4.1. CRIAÇÃO DA LINHA
@@ -80,8 +80,10 @@ function atualizarTabela() {
         /////////////////////////////////////////
 
         const botao = document.createElement("button");
+        botao.type = "button";
 
         botao.classList.add("botao-excluir");
+        botao.dataset.id = transacao.id; //associa o id ao botão
         botao.textContent = "Excluir";
 
         celulaAcao.appendChild(botao);
@@ -90,11 +92,14 @@ function atualizarTabela() {
         botao.addEventListener("click", () => {
 
             const confirmacao = confirm("Deseja excluir a linha?");
+            const indice = transacoes.findIndex((transacao)=> {
+                return transacao.id === botao.dataset.id;
+            })
 
-            if (confirmacao) {
+            if (confirmacao && indice !== -1) {
 
                 // Remove o objeto do array
-                transacoes.splice(index, 1);
+                transacoes.splice(indice, 1);
 
                 // Atualiza a tabela e o dashboard
                 atualizarTabela();
@@ -174,6 +179,7 @@ formulario.addEventListener("submit", function (event) {
     /////////////////////////////////////////
 
     const transacao = {
+        id: crypto.randomUUID(),
         descricao: descricao.value,
         categoria: categoria.value,
         tipo: tipo.value,
