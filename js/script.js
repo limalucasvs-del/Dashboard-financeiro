@@ -24,6 +24,7 @@ const corpoTabela = document.querySelector(".tabela tbody");
 
 const transacoes = [];
 const dadosSalvos = localStorage.getItem("transacoes");
+let idEmEdição = null;
 
 if (dadosSalvos !== null) {
     const dadosConvertidos = JSON.parse(dadosSalvos);
@@ -87,12 +88,14 @@ function atualizarTabela() {
         const celulaData = document.createElement("td");
         const celulaValor = document.createElement("td");
         const celulaAcao = document.createElement("td");
+        const celulaModificar = document.createElement("td");
 
 
         /////////////////////////////////////////
-        // 4.3. BOTÃO EXCLUIR
+        // 4.3. BOTÕES
         /////////////////////////////////////////
 
+        //4.3.1 Botão Excluir
         const botao = document.createElement("button");
         botao.type = "button";
 
@@ -102,7 +105,17 @@ function atualizarTabela() {
 
         celulaAcao.appendChild(botao);
 
-        // Evento de clique
+        // 4.3.2. Botão modificar
+        const botaoModificar = document.createElement("button");
+        botaoModificar.type = "button";
+        botaoModificar.classList.add("botao-modificar");
+        botaoModificar.dataset.id = transacao.id;
+        botaoModificar.textContent = "Modificar"; 
+
+        celulaModificar.appendChild(botaoModificar);
+
+
+        // Evento declique do botão excluir
         botao.addEventListener("click", () => {
 
             const confirmacao = confirm("Deseja excluir a linha?");
@@ -124,6 +137,18 @@ function atualizarTabela() {
 
         });
 
+        // Evento de clique do botão modificar
+        botaoModificar.addEventListener("click", () => {
+            const indice = transacoes.findIndex((transacao)=> {
+                return transacao.id === botaoModificar.dataset.id;
+            })
+            const transacao = transacoes[indice];
+            descricao.value = transacao.descricao;
+            categoria.value = transacao.categoria;
+            tipo.value = transacao.tipo;
+            data.value = transacao.data;
+            valor.value = transacao.valor;
+        });
 
         /////////////////////////////////////////
         // 4.4. FORMATAÇÃO DO VALOR
@@ -167,6 +192,7 @@ function atualizarTabela() {
         novaLinha.appendChild(celulaData);
         novaLinha.appendChild(celulaValor);
         novaLinha.appendChild(celulaAcao);
+        novaLinha.appendChild(celulaModificar);
 
 
         /////////////////////////////////////////
