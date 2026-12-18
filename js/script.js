@@ -24,7 +24,7 @@ const corpoTabela = document.querySelector(".tabela tbody");
 
 const transacoes = [];
 const dadosSalvos = localStorage.getItem("transacoes");
-let idEmEdição = null;
+let idEmEdicao = null;
 
 if (dadosSalvos !== null) {
     const dadosConvertidos = JSON.parse(dadosSalvos);
@@ -88,7 +88,6 @@ function atualizarTabela() {
         const celulaData = document.createElement("td");
         const celulaValor = document.createElement("td");
         const celulaAcao = document.createElement("td");
-        const celulaModificar = document.createElement("td");
 
 
         /////////////////////////////////////////
@@ -112,7 +111,7 @@ function atualizarTabela() {
         botaoModificar.dataset.id = transacao.id;
         botaoModificar.textContent = "Modificar"; 
 
-        celulaModificar.appendChild(botaoModificar);
+        celulaAcao.appendChild(botaoModificar);
 
 
         // Evento declique do botão excluir
@@ -148,6 +147,7 @@ function atualizarTabela() {
             tipo.value = transacao.tipo;
             data.value = transacao.data;
             valor.value = transacao.valor;
+            idEmEdicao = transacao.id;
         });
 
         /////////////////////////////////////////
@@ -192,7 +192,6 @@ function atualizarTabela() {
         novaLinha.appendChild(celulaData);
         novaLinha.appendChild(celulaValor);
         novaLinha.appendChild(celulaAcao);
-        novaLinha.appendChild(celulaModificar);
 
 
         /////////////////////////////////////////
@@ -214,28 +213,61 @@ formulario.addEventListener("submit", function (event) {
 
     event.preventDefault();
 
-
     /////////////////////////////////////////
-    // 5.1. CRIAÇÃO DO OBJETO TRANSAÇÃO
-    /////////////////////////////////////////
-
-    const transacao = {
-        id: crypto.randomUUID(),
-        descricao: descricao.value,
-        categoria: categoria.value,
-        tipo: tipo.value,
-        data: data.value,
-        valor: Number(valor.value)
-    };
-
-
-    /////////////////////////////////////////
-    // 5.2. ARMAZENAMENTO DA TRANSAÇÃO
+    // 5.1. CASO SEJA UM VALOR NOVO
     /////////////////////////////////////////
 
-    transacoes.push(transacao);
-    salvarTransacoes();
+    if (idEmEdicao === null ) {
 
+        // 5.1.1 Criando o objeto 
+
+        const transacao = {
+            id: crypto.randomUUID(),
+            descricao: descricao.value,
+            categoria: categoria.value,
+            tipo: tipo.value,
+            data: data.value,
+            valor: Number(valor.value)
+        };
+
+        //5.1.2. Armazenando a transação
+
+        transacoes.push(transacao);
+        salvarTransacoes();
+    
+    }
+    
+    /////////////////////////////////////////
+    // 5.2. CASO SEJA UM VALOR MODIFICADO
+    /////////////////////////////////////////
+    
+    else {
+        
+        // 5.2.1. Criando o objeto 
+
+        const transacao = {
+            id: idEmEdicao,
+            descricao: descricao.value,
+            categoria: categoria.value,
+            tipo: tipo.value,
+            data: data.value,
+            valor: Number(valor.value)
+        };
+        
+        const indice = transacoes.findIndex((transacao)=> {
+            return transacao.id === idEmEdicao;
+        })
+
+        //5.2.2. Salvando o objeto
+        if (indice !==null) {
+
+        transacoes[indice]= transacao;
+        idEmEdicao = null;
+        };
+        
+        salvarTransacoes();
+    
+    }
 
     /////////////////////////////////////////
     // 5.3. ATUALIZAÇÃO DA INTERFACE
@@ -256,7 +288,6 @@ formulario.addEventListener("submit", function (event) {
     // 5.5. TESTES NO CONSOLE
     /////////////////////////////////////////
 
-    console.log(transacao);
     console.log(transacoes);
     console.log(transacoes.length);
 
